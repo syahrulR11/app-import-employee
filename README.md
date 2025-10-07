@@ -382,3 +382,6 @@ Sistem akan menangani berbagai error:
 - File format errors
 
 Semua error akan dikembalikan dengan detail yang jelas untuk memudahkan debugging.
+
+
+* File template dan postman collection ada di folder public

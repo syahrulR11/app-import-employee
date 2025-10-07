@@ -1,0 +1,423 @@
+{
+	"info": {
+		"_postman_id": "00e122fd-27a7-4dda-8842-fd7c3a099398",
+		"name": "Import App",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "24872626"
+	},
+	"item": [
+		{
+			"name": "Register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Muhamad Syahrul Ramadhan\",\n    \"email\": \"work.syahrulramadhan@gmail.com\",\n    \"password\": \"12345678\",\n    \"password_confirmation\": \"12345678\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{host}}/register",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// === Save token to variables (collection + environment) ===",
+							"(function () {",
+							"  const set = (k, v) => { pm.collectionVariables.set(k, v); pm.environment.set(k, v); };",
+							"",
+							"  const res = pm.response;",
+							"  let token = null, tokenType = 'Bearer', expiresAt = null;",
+							"",
+							"  // 1) Coba dari JSON body",
+							"  let json = {};",
+							"  try { json = res.json(); } catch (e) {}",
+							"  const paths = [",
+							"    'access_token','token','jwt','id_token',",
+							"    'data.access_token','data.token','data.jwt','meta.token','result.token'",
+							"  ];",
+							"  const get = (o,p)=>p.split('.').reduce((a,k)=>a&&a[k], o);",
+							"  for (const p of paths) {",
+							"    const v = get(json, p);",
+							"    if (typeof v === 'string' && v.trim()) { token = v.trim(); break; }",
+							"  }",
+							"  if (!token) {",
+							"    const authStr = get(json,'authorization') || get(json,'data.authorization');",
+							"    if (typeof authStr === 'string' && /^Bearer\\s+/i.test(authStr)) token = authStr.replace(/^Bearer\\s+/i,'').trim();",
+							"  }",
+							"  if (json.token_type) tokenType = json.token_type;",
+							"",
+							"  // 2) Jika belum, coba dari header",
+							"  if (!token) {",
+							"    const h = res.headers.get('Authorization') || res.headers.get('x-auth-token');",
+							"    if (h) token = h.replace(/^Bearer\\s+/i,'').trim();",
+							"  }",
+							"",
+							"  // 3) Jika belum, coba dari cookie",
+							"  if (!token) {",
+							"    for (const name of ['token','auth','access_token','jwt']) {",
+							"      const c = pm.cookies.get(name);",
+							"      if (c) { token = c; break; }",
+							"    }",
+							"  }",
+							"",
+							"  // Hitung expired (opsional)",
+							"  if (typeof json.expires_in === 'number') {",
+							"    expiresAt = new Date(Date.now() + json.expires_in * 1000).toISOString();",
+							"  } else if (token && token.split('.').length === 3) {",
+							"    // JWT: ambil exp",
+							"    try {",
+							"      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));",
+							"      if (payload && payload.exp) expiresAt = new Date(payload.exp * 1000).toISOString();",
+							"    } catch (e) {}",
+							"  }",
+							"",
+							"  // Simpan variabel",
+							"  if (!token) pm.expect.fail('Token tidak ditemukan di response.');",
+							"  set('auth_token', token);",
+							"  set('auth_token_type', tokenType || 'Bearer');",
+							"  if (expiresAt) set('auth_token_expires_at', expiresAt);",
+							"",
+							"  pm.test('Token tersimpan', function () {",
+							"    pm.expect(pm.collectionVariables.get('auth_token') || pm.environment.get('auth_token')).to.be.a('string').and.not.empty;",
+							"  });",
+							"})();",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"work.syahrulramadhan@gmail.com\",\n    \"password\": \"12345678\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{host}}/login",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Refresh",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// === Save token to variables (collection + environment) ===",
+							"(function () {",
+							"  const set = (k, v) => { pm.collectionVariables.set(k, v); pm.environment.set(k, v); };",
+							"",
+							"  const res = pm.response;",
+							"  let token = null, tokenType = 'Bearer', expiresAt = null;",
+							"",
+							"  // 1) Coba dari JSON body",
+							"  let json = {};",
+							"  try { json = res.json(); } catch (e) {}",
+							"  const paths = [",
+							"    'access_token','token','jwt','id_token',",
+							"    'data.access_token','data.token','data.jwt','meta.token','result.token'",
+							"  ];",
+							"  const get = (o,p)=>p.split('.').reduce((a,k)=>a&&a[k], o);",
+							"  for (const p of paths) {",
+							"    const v = get(json, p);",
+							"    if (typeof v === 'string' && v.trim()) { token = v.trim(); break; }",
+							"  }",
+							"  if (!token) {",
+							"    const authStr = get(json,'authorization') || get(json,'data.authorization');",
+							"    if (typeof authStr === 'string' && /^Bearer\\s+/i.test(authStr)) token = authStr.replace(/^Bearer\\s+/i,'').trim();",
+							"  }",
+							"  if (json.token_type) tokenType = json.token_type;",
+							"",
+							"  // 2) Jika belum, coba dari header",
+							"  if (!token) {",
+							"    const h = res.headers.get('Authorization') || res.headers.get('x-auth-token');",
+							"    if (h) token = h.replace(/^Bearer\\s+/i,'').trim();",
+							"  }",
+							"",
+							"  // 3) Jika belum, coba dari cookie",
+							"  if (!token) {",
+							"    for (const name of ['token','auth','access_token','jwt']) {",
+							"      const c = pm.cookies.get(name);",
+							"      if (c) { token = c; break; }",
+							"    }",
+							"  }",
+							"",
+							"  // Hitung expired (opsional)",
+							"  if (typeof json.expires_in === 'number') {",
+							"    expiresAt = new Date(Date.now() + json.expires_in * 1000).toISOString();",
+							"  } else if (token && token.split('.').length === 3) {",
+							"    // JWT: ambil exp",
+							"    try {",
+							"      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));",
+							"      if (payload && payload.exp) expiresAt = new Date(payload.exp * 1000).toISOString();",
+							"    } catch (e) {}",
+							"  }",
+							"",
+							"  // Simpan variabel",
+							"  if (!token) pm.expect.fail('Token tidak ditemukan di response.');",
+							"  set('auth_token', token);",
+							"  set('auth_token_type', tokenType || 'Bearer');",
+							"  if (expiresAt) set('auth_token_expires_at', expiresAt);",
+							"",
+							"  pm.test('Token tersimpan', function () {",
+							"    pm.expect(pm.collectionVariables.get('auth_token') || pm.environment.get('auth_token')).to.be.a('string').and.not.empty;",
+							"  });",
+							"})();",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/refresh",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"refresh"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Logout",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/logout",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"logout"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Profile",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{host}}/profile",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"profile"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Employee All",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/employees",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"employees"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Employee Show",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/employees/:id",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"employees",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": ""
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Employee Import",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"type": "file",
+							"src": "postman-cloud:///1f0a3a0c-246f-4390-8669-e840ef97621a"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{host}}/employees/import",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"employees",
+						"import"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Employee Delete",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/employees/:id",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"employees",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "4"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{auth_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "host",
+			"value": ""
+		},
+		{
+			"key": "auth_token",
+			"value": ""
+		},
+		{
+			"key": "auth_token_type",
+			"value": ""
+		},
+		{
+			"key": "auth_token_expires_at",
+			"value": ""
+		}
+	]
+}
