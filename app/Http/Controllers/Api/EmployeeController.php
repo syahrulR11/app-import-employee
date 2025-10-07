@@ -72,7 +72,10 @@ class EmployeeController extends Controller
                            $summary['addresses']['imported'] +
                            $summary['educations']['imported'];
 
-            $totalUpdated = $summary['employees']['updated'];
+            $totalUpdated = $summary['employees']['updated'] +
+                          $summary['families']['updated'] +
+                          $summary['addresses']['updated'] +
+                          $summary['educations']['updated'];
 
             $totalSkipped = $summary['families']['skipped'] +
                           $summary['addresses']['skipped'] +

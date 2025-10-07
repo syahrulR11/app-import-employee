@@ -18,6 +18,7 @@ class FamiliesImport implements ToModel, WithHeadingRow, WithValidation, SkipsEm
 
     private $skippedRows = [];
     private $importedCount = 0;
+    private $updatedCount = 0;
 
     public function model(array $row)
     {
@@ -30,6 +31,24 @@ class FamiliesImport implements ToModel, WithHeadingRow, WithValidation, SkipsEm
                 'reason' => 'Employee code not found'
             ];
             return null;
+        }
+
+        // Check if family member already exists
+        $existing = Family::where('employee_id', $employee->id)
+            ->where('name', $row['name'])
+            ->where('relationship', $row['relationship'])
+            ->first();
+
+        if ($existing) {
+            // Update existing record
+            $existing->update([
+                'date_of_birth' => !empty($row['date_of_birth']) ? $this->transformDate($row['date_of_birth']) : null,
+                'phone' => $row['phone'] ?? null,
+                'gender' => $row['gender'] ?? null,
+                'notes' => $row['notes'] ?? null,
+            ]);
+            $this->updatedCount++;
+            return null; // Return null to prevent creating new record
         }
 
         $this->importedCount++;
@@ -72,5 +91,10 @@ class FamiliesImport implements ToModel, WithHeadingRow, WithValidation, SkipsEm
     public function getImportedCount()
     {
         return $this->importedCount;
+    }
+
+    public function getUpdatedCount()
+    {
+        return $this->updatedCount;
     }
 }

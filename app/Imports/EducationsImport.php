@@ -17,6 +17,7 @@ class EducationsImport implements ToModel, WithHeadingRow, WithValidation, Skips
 
     private $skippedRows = [];
     private $importedCount = 0;
+    private $updatedCount = 0;
 
     public function model(array $row)
     {
@@ -29,6 +30,25 @@ class EducationsImport implements ToModel, WithHeadingRow, WithValidation, Skips
                 'reason' => 'Employee code not found'
             ];
             return null;
+        }
+
+        // Check if education record already exists
+        $existing = Education::where('employee_id', $employee->id)
+            ->where('level', $row['level'])
+            ->where('institution_name', $row['institution_name'])
+            ->first();
+
+        if ($existing) {
+            // Update existing record
+            $existing->update([
+                'field_of_study' => $row['field_of_study'] ?? null,
+                'start_year' => $row['start_year'] ?? null,
+                'end_year' => $row['end_year'] ?? null,
+                'gpa' => $row['gpa'] ?? null,
+                'notes' => $row['notes'] ?? null,
+            ]);
+            $this->updatedCount++;
+            return null; // Return null to prevent creating new record
         }
 
         $this->importedCount++;
@@ -63,5 +83,10 @@ class EducationsImport implements ToModel, WithHeadingRow, WithValidation, Skips
     public function getImportedCount()
     {
         return $this->importedCount;
+    }
+
+    public function getUpdatedCount()
+    {
+        return $this->updatedCount;
     }
 }

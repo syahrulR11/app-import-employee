@@ -38,16 +38,19 @@ class EmployeeDataImport implements WithMultipleSheets
             ],
             'families' => [
                 'imported' => $this->familiesImport->getImportedCount(),
+                'updated' => $this->familiesImport->getUpdatedCount(),
                 'skipped' => count($this->familiesImport->getSkippedRows()),
                 'skipped_details' => $this->familiesImport->getSkippedRows(),
             ],
             'addresses' => [
                 'imported' => $this->addressesImport->getImportedCount(),
+                'updated' => $this->addressesImport->getUpdatedCount(),
                 'skipped' => count($this->addressesImport->getSkippedRows()),
                 'skipped_details' => $this->addressesImport->getSkippedRows(),
             ],
             'educations' => [
                 'imported' => $this->educationsImport->getImportedCount(),
+                'updated' => $this->educationsImport->getUpdatedCount(),
                 'skipped' => count($this->educationsImport->getSkippedRows()),
                 'skipped_details' => $this->educationsImport->getSkippedRows(),
             ],
